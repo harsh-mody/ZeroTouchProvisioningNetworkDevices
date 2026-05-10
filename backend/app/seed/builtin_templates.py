@@ -1152,6 +1152,48 @@ BUILTIN_TEMPLATES = [
         },
     },
     {
+        "slug": "ipsec_vpn",
+        "vendor": "paloalto_panops",
+        "name": "Palo Alto IPSec Site-to-Site VPN",
+        "description": "Configure IPSec VPN on Palo Alto",
+        "template_file": "paloalto_panops/ipsec_vpn.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "vpn_name",
+                "remote_gw",
+                "local_subnet",
+                "remote_subnet",
+                "psk",
+            ],
+            "properties": {
+                "vpn_name": {
+                    "type": "string",
+                    "title": "VPN Name",
+                },
+                "remote_gw": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "title": "Remote Gateway IP",
+                },
+                "local_subnet": {
+                    "type": "string",
+                    "title": "Local Subnet",
+                    "example": "192.168.1.0/24",
+                },
+                "remote_subnet": {
+                    "type": "string",
+                    "title": "Remote Subnet",
+                    "example": "192.168.2.0/24",
+                },
+                "psk": {
+                    "type": "string",
+                    "title": "Pre-Shared Key",
+                },
+            },
+        },
+    },
+    {
         "slug": "ospf_setup",
         "vendor": "arista_eos",
         "name": "Arista EOS OSPF Routing Setup",

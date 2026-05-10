@@ -1,0 +1,13 @@
+{# Palo Alto — IPSec Site-to-Site VPN #}
+{# Required: vpn_name, remote_gw, local_subnet, remote_subnet, psk #}
+set network ike crypto ikev1-ke-lifetime 28800
+set network ike crypto ikev2-ke-lifetime 28800
+set network ike crypto dh-group group14
+set network ike gateway "{{ vpn_name }}" peer-ip {{ remote_gw }}
+set network ike gateway "{{ vpn_name }}" pre-shared-key "{{ psk }}"
+set network ike gateway "{{ vpn_name }}" ike-crypto-profile default
+set network ipsec crypto ipsec-crypto-profile default
+set network ipsec tunnel "{{ vpn_name }}" tunnel-monitor enable yes
+set network ipsec tunnel "{{ vpn_name }}" ike-gateway "{{ vpn_name }}"
+set network ipsec tunnel "{{ vpn_name }}" ipsec-crypto-profile default
+set network ipsec tunnel "{{ vpn_name }}" tunnel-monitor destination-ip {{ remote_subnet | default('1.1.1.1') }}
