@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    environment:
+      ZTP_BACKEND_URL: ${ZTP_BACKEND_URL:-http://localhost:8000}
+      ZTP_API_KEY: ${ZTP_API_KEY}
+      ZTP_AGENT_NAME: ${ZTP_AGENT_NAME:-on-prem-agent}
+      ZTP_SUBNET_CIDR: ${ZTP_SUBNET_CIDR:-192.168.1.0/24}
+      ZTP_SSH_USERNAME: ${ZTP_SSH_USERNAME:-admin}
+      ZTP_SSH_PASSWORD: ${ZTP_SSH_PASSWORD}
+      ZTP_SSH_PORT: ${ZTP_SSH_PORT:-22}
+      ZTP_SNMP_COMMUNITY: ${ZTP_SNMP_COMMUNITY:-public}
+      ZTP_SNMP_PORT: ${ZTP_SNMP_PORT:-161}
+      ZTP_SSL_VERIFY: ${ZTP_SSL_VERIFY:-true}
+    network_mode: host
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,255 @@
+================================================================================
+                   ZTP PLATFORM - DEPLOYMENT PACKAGING
+================================================================================
+
+OVERVIEW
+--------
+The ZTP Platform is now fully containerized and ready for cloud and on-premise
+deployment. The management stack runs on a cloud server, while lightweight
+agents run on-premise and report back to the centralized dashboard.
+
+DEPLOYMENT OPTIONS
+------------------
+
+1. CLOUD (Management Stack)
+   ├─ Docker Compose: docker-compose.cloud.yml
+   │  ├─ PostgreSQL database
+   │  ├─ FastAPI backend (port 8000)
+   │  ├─ React frontend + nginx (port 80)
+   │  └─ Auto-migrations & auto-seeding
+   │
+   └─ Supported platforms:
+      ├─ Digital Ocean App Platform or Droplets
+      ├─ AWS (EC2, ECS, App Runner)
+      ├─ Linode
+      ├─ Heroku (with modifications)
+      └─ Any Docker-compatible host
+
+2. ON-PREMISE AGENT
+   ├─ Option A: Docker container
+   │  └─ docker-compose.agent.yml (network_mode: host)
+   │
+   └─ Option B: Systemd service
+      └─ agent/install-agent.sh (automated Linux setup)
+
+FILES CREATED
+-------------
+
+Dockerfiles (3):
+  ✓ backend/Dockerfile           - FastAPI + uvicorn
+  ✓ frontend/Dockerfile          - React + nginx (2-stage)
+  ✓ agent/Dockerfile             - Python agent + SNMP/SSH
+
+Docker Compose (2):
+  ✓ docker-compose.cloud.yml     - Full cloud stack
+  ✓ docker-compose.agent.yml     - On-premise agent
+
+Deployment Scripts & Config:
+  ✓ deploy/entrypoint.sh         - Backend startup (migrations+seed)
+  ✓ deploy/nginx.conf            - Frontend nginx configuration
+  ✓ agent/install-agent.sh       - Linux systemd setup script
+  ✓ .dockerignore                - Excludes .git, venv, etc from builds
+  ✓ .env.cloud.example           - Cloud deployment env template
+  ✓ agent/.env.example           - Agent env template (updated)
+
+Documentation (4):
+  ✓ PACKAGING.md                 - This packaging overview
+  ✓ DEPLOYMENT.md                - Comprehensive deployment guide
+  ✓ CLOUD_QUICKSTART.md          - 5-minute cloud setup
+  ✓ DEPLOYMENT_SUMMARY.txt       - Quick reference (this file)
+
+FILES MODIFIED
+--------------
+
+frontend/src/api/client.ts
+  └─ Now uses: import.meta.env.VITE_API_URL || '/api/v1'
+     Enables: Dynamic API URL via environment or relative paths
+
+backend/app/config.py
+  └─ Added: cors_origins: list[str] = ["*"]
+     Enables: CORS configuration per environment
+
+backend/app/main.py
+  └─ Updated: Uses settings.cors_origins
+     Ensures: CORS middleware respects environment config
+
+agent/ztp_agent/config.py
+  └─ Added: ssl_verify: bool = True
+     Enables: Configurable SSL verification (ZTP_SSL_VERIFY)
+
+agent/ztp_agent/client/backend_client.py
+  └─ Changed: self.session.verify = settings.ssl_verify
+     Improves: Production-ready SSL handling
+
+QUICK START
+-----------
+
+Cloud Deployment:
+  1. cp .env.cloud.example .env.cloud
+  2. Edit .env.cloud (set DB_PASSWORD, SECRET_KEY)
+  3. docker-compose -f docker-compose.cloud.yml build
+  4. docker-compose -f docker-compose.cloud.yml up -d
+  5. Open http://your-server-ip in browser
+  6. Login: admin@example.com / admin123
+
+Agent Deployment (Docker):
+  1. cp agent/.env.example agent/.env
+  2. Edit agent/.env (set ZTP_BACKEND_URL, ZTP_API_KEY)
+  3. docker-compose -f docker-compose.agent.yml up -d
+
+Agent Deployment (Systemd):
+  1. sudo bash agent/install-agent.sh
+  2. Follow prompts for configuration
+  3. sudo systemctl start ztp-agent
+
+KEY IMPROVEMENTS
+----------------
+
+✅ Automatic database migrations on container start
+✅ Automatic template seeding (idempotent)
+✅ Two-stage Docker build for frontend (smaller images)
+✅ network_mode: host for agent SNMP/SSH access
+✅ Health checks for all containers
+✅ Configurable SSL verification for production
+✅ CORS settings configurable per environment
+✅ All secrets via environment variables
+✅ One-command agent installation (bash script)
+✅ Comprehensive deployment documentation
+
+ARCHITECTURE FLOW
+-----------------
+
+┌─────────────────────────────────────────────────────────────┐
+│ CLOUD SERVER (Docker Host)                                  │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  ┌──────────────────────────────────────────┐              │
+│  │ nginx :80                                │              │
+│  │  / → React frontend (static files)      │              │
+│  │  /api → FastAPI backend :8000            │              │
+│  └──────────────────────────────────────────┘              │
+│               ↓                                             │
+│  ┌──────────────────────────────────────────┐              │
+│  │ Backend (FastAPI + uvicorn)              │              │
+│  │ - Auto-runs migrations on start          │              │
+│  │ - Auto-seeds builtin templates           │              │
+│  │ - JWT authentication                     │              │
+│  │ - Template rendering                     │              │
+│  │ - Job queue management                   │              │
+│  └──────────────────────────────────────────┘              │
+│               ↓                                             │
+│  ┌──────────────────────────────────────────┐              │
+│  │ PostgreSQL Database                      │              │
+│  │ - Users, agents, devices, jobs           │              │
+│  │ - Persistent storage                     │              │
+│  └──────────────────────────────────────────┘              │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+         ↑ HTTPS (reverse proxy) ↑
+                   Network
+         ↓ ZTP_BACKEND_URL ↓
+┌─────────────────────────────────────────────────────────────┐
+│ ON-PREMISE NETWORK (Local LAN)                              │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  ┌──────────────────────────────────────────┐              │
+│  │ ZTP Agent                                │              │
+│  │ - Discovers devices (SNMP + SSH)         │              │
+│  │ - Sends heartbeats to cloud              │              │
+│  │ - Polls for provisioning jobs            │              │
+│  │ - Executes configurations (netmiko)      │              │
+│  │ - Reports results to cloud               │              │
+│  └──────────────────────────────────────────┘              │
+│               ↓ SSH/SNMP ↓                                  │
+│  ┌──────────────────────────────────────────┐              │
+│  │ Local Network Devices                    │              │
+│  │ - Cisco IOS routers/switches             │              │
+│  │ - Fortinet FortiGate firewalls           │              │
+│  │ - Other network equipment                │              │
+│  └──────────────────────────────────────────┘              │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+
+WORKFLOW
+--------
+
+1. Agent auto-discovers devices on local subnet (every 300s)
+2. Agent sends device list to cloud: POST /api/v1/agent/devices/sync
+3. Dashboard displays discovered devices
+4. Admin selects device → applies template
+5. Cloud creates job with rendered config
+6. Agent polls for jobs: GET /api/v1/agent/jobs/pending (every 15s)
+7. Agent fetches job: POST /api/v1/agent/jobs/{id}/start
+8. Agent executes config on device (SSH via netmiko)
+9. Agent reports success/failure: POST /api/v1/agent/jobs/{id}/complete
+10. Dashboard shows job status and logs in real-time
+
+ENVIRONMENT VARIABLES
+---------------------
+
+Cloud (.env.cloud):
+  DB_NAME              - Database name (default: ztp)
+  DB_USER              - Database user (default: ztp)
+  DB_PASSWORD          - Database password (required, unique)
+  SECRET_KEY           - JWT signing key (required, unique)
+  CORS_ORIGINS         - Allowed origins (default: ["*"])
+  DEBUG                - Enable debug mode (default: false)
+  PORT                 - Expose port (default: 80)
+
+Agent (.env):
+  ZTP_BACKEND_URL      - Cloud server URL (required)
+  ZTP_API_KEY          - Agent authentication key (required)
+  ZTP_AGENT_NAME       - Agent identifier (default: default-agent)
+  ZTP_SUBNET_CIDR      - Local subnet to scan (default: 192.168.1.0/24)
+  ZTP_SSH_USERNAME     - Device SSH user (default: admin)
+  ZTP_SSH_PASSWORD     - Device SSH password (required)
+  ZTP_SNMP_COMMUNITY   - SNMP community (default: public)
+  ZTP_SSL_VERIFY       - Verify SSL certs (default: true)
+
+TESTING LOCALLY
+---------------
+
+Test cloud stack locally (before cloud deployment):
+  docker-compose -f docker-compose.cloud.yml up -d
+  open http://localhost
+
+Test agent against local backend:
+  # Terminal 1: Start cloud stack
+  docker-compose -f docker-compose.cloud.yml up -d
+
+  # Terminal 2: Start agent
+  ZTP_BACKEND_URL=http://localhost docker-compose -f docker-compose.agent.yml up
+
+SECURITY CHECKLIST
+------------------
+
+Before production:
+  [ ] Generate strong DB_PASSWORD and SECRET_KEY
+  [ ] Set DEBUG=false in .env.cloud
+  [ ] Change default admin credentials
+  [ ] Configure CORS_ORIGINS to your domain
+  [ ] Set up HTTPS (Let's Encrypt recommended)
+  [ ] Enable ZTP_SSL_VERIFY=true in agent
+  [ ] Use strong SSH/SNMP credentials
+  [ ] Restrict firewall rules (80, 443 only)
+  [ ] Enable database backups
+  [ ] Test disaster recovery
+
+SUPPORT & DOCUMENTATION
+-----------------------
+
+See detailed guides:
+  - CLOUD_QUICKSTART.md    → Get started in 5 minutes
+  - DEPLOYMENT.md          → Full configuration reference
+  - PACKAGING.md           → Technical architecture details
+
+Common issues:
+  - docker-compose: command not found      → Install Docker Compose
+  - Port already in use                     → Change PORT in .env.cloud
+  - Agent cannot connect                    → Check ZTP_BACKEND_URL, firewall
+  - Devices not appearing                   → Verify SNMP access to devices
+  - Migrations fail                         → Check database connectivity
+
+================================================================================
+Ready to deploy! Start with: cp .env.cloud.example .env.cloud
+================================================================================

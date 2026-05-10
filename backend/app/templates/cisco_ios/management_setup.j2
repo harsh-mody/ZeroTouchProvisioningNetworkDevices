@@ -1,0 +1,24 @@
+{# Cisco IOS — Management Setup Template #}
+{# Required parameters: mgmt_interface, mgmt_ip, mgmt_mask, ntp_server, snmp_community, ssh_domain #}
+!
+interface {{ mgmt_interface }}
+ ip address {{ mgmt_ip }} {{ mgmt_mask }}
+ no shutdown
+!
+ip domain-name {{ ssh_domain }}
+crypto key generate rsa modulus {{ ssh_key_bits | default(2048) }}
+ip ssh version 2
+ip ssh time-out 60
+ip ssh authentication-retries 3
+!
+line vty 0 4
+ transport input ssh
+ login local
+ exec-timeout 0 0
+!
+ntp server {{ ntp_server }}
+!
+snmp-server community {{ snmp_community }} RO
+snmp-server location {{ snmp_location | default('Unknown') }}
+snmp-server contact {{ snmp_contact | default('noc@example.com') }}
+!

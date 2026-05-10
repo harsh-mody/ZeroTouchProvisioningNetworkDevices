@@ -1,0 +1,44 @@
+# Editor & IDE
+.aider*
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment & Secrets (NEVER COMMIT!)
+.env
+.env.local
+.env.*.local
+backend/.env
+agent/.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# Node
+node_modules/
+frontend/dist/
+npm-debug.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# IDE Cache
+.claude/
+*.pid

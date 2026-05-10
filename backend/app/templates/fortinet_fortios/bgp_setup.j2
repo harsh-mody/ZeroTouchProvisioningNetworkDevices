@@ -1,0 +1,20 @@
+{# Fortinet FortiOS — BGP Setup Template #}
+{# Required parameters: local_as, router_id, peer_ip, peer_as, advertised_networks #}
+config router bgp
+    set as {{ local_as }}
+    set router-id {{ router_id }}
+    set ibgp-multipath enable
+    config neighbor
+        edit "{{ peer_ip }}"
+            set remote-as {{ peer_as }}
+            set description "{{ peer_description | default('ZTP-Peer') }}"
+        next
+    end
+    config network
+{% for network in advertised_networks %}
+        edit {{ loop.index }}
+            set prefix {{ network.prefix }} {{ network.mask }}
+        next
+{% endfor %}
+    end
+end
