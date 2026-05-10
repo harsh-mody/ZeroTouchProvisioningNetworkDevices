@@ -1,0 +1,7 @@
+{# Extreme Networks ExtremeXOS — Static Route Configuration #}
+{# Required: routes #}
+!
+{% for route in routes %}
+create iproute {{ route.prefix }}/{{ route.prefix_length }} {{ route.next_hop }} {{ route.metric | default(1) }}
+{% endfor %}
+!

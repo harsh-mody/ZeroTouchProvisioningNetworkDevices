@@ -1,0 +1,13 @@
+{# HPE Aruba — Spanning Tree Configuration #}
+{# Required: priority, interfaces #}
+!
+spanning-tree mode rapid-pvst
+spanning-tree priority {{ priority | default(32768) }}
+!
+{% for interface in interfaces %}
+interface {{ interface.name }}
+ spanning-tree portfast {{ interface.portfast | default('edge') }}
+ spanning-tree guard {{ interface.guard | default('root') }}
+exit
+!
+{% endfor %}

@@ -1,0 +1,16 @@
+{# Cumulus Linux — BGP Routing Setup #}
+{# Required: local_as, router_id, neighbors #}
+!
+router bgp {{ local_as }}
+ bgp router-id {{ router_id }}
+{% for neighbor in neighbors %}
+ neighbor {{ neighbor.ip }} remote-as {{ neighbor.as_number }}
+ neighbor {{ neighbor.ip }} description {{ neighbor.description | default('ZTP-Peer') }}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+{% for neighbor in neighbors %}
+  neighbor {{ neighbor.ip }} activate
+{% endfor %}
+ exit-address-family
+!

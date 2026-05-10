@@ -1,0 +1,10 @@
+{# Cumulus Linux — OSPF Routing Setup #}
+{# Required: router_id, networks, area #}
+!
+router ospf
+ ospf router-id {{ router_id }}
+!
+{% for network in networks %}
+network {{ network.prefix }}/{{ network.prefix_length }} area {{ area }}
+{% endfor %}
+!

@@ -1,0 +1,12 @@
+{# Arista EOS — VLAN Configuration #}
+{# Required: vlans #}
+!
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+ name {{ vlan.name }}
+!
+interface Vlan{{ vlan.id }}
+ ip address {{ vlan.ip }} {{ vlan.mask }}
+ ip helper-address {{ vlan.dhcp_server | default('') }}
+!
+{% endfor %}

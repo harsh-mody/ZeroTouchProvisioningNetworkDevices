@@ -1,0 +1,13 @@
+{# Cumulus Linux — Firewall Rules (nftables) #}
+{# Required: rules #}
+#!/usr/bin/env nft -f
+flush ruleset
+
+table inet filter {
+ chain input {
+  type filter hook input priority 0;
+{% for rule in rules %}
+  {{ rule.action }} {{ rule.protocol | default('ip') }} saddr {{ rule.source }} daddr {{ rule.destination | default('any') }}
+{% endfor %}
+ }
+}

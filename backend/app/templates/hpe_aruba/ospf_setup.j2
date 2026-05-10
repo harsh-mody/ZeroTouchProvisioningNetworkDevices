@@ -1,0 +1,11 @@
+{# HPE Aruba — OSPF Routing Setup #}
+{# Required: router_id, networks, area #}
+!
+router ospf {{ process_id | default(1) }}
+ router-id {{ router_id }}
+ log-adjacency-changes
+!
+{% for network in networks %}
+ network {{ network.prefix }} {{ network.mask }} area {{ area }}
+{% endfor %}
+!

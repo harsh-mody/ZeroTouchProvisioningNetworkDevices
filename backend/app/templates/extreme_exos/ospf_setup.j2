@@ -1,0 +1,12 @@
+{# Extreme Networks ExtremeXOS — OSPF Routing Setup #}
+{# Required: router_id, networks, area #}
+!
+configure ospf
+ enable
+ set router-id {{ router_id }}
+{% for network in networks %}
+ create network {{ network.prefix }}/{{ network.prefix_length }}
+ configure network {{ network.prefix }}/{{ network.prefix_length }} area {{ area }}
+{% endfor %}
+exit
+!

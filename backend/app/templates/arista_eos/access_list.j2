@@ -1,0 +1,8 @@
+{# Arista EOS — Access List Configuration #}
+{# Required: acl_name, rules #}
+!
+ip access-list {{ acl_name }}
+{% for rule in rules %}
+ {{ rule.action }} {{ rule.protocol | default('ip') }} {{ rule.source }} {{ rule.destination | default('any') }}
+{% endfor %}
+!

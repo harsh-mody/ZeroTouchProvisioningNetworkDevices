@@ -1151,6 +1151,537 @@ BUILTIN_TEMPLATES = [
             },
         },
     },
+    {
+        "slug": "ospf_setup",
+        "vendor": "arista_eos",
+        "name": "Arista EOS OSPF Routing Setup",
+        "description": "Configure OSPF routing on Arista EOS",
+        "template_file": "arista_eos/ospf_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["process_id", "router_id", "networks", "area"],
+            "properties": {
+                "process_id": {"type": "integer", "title": "OSPF Process ID"},
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "networks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "mask"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "mask": {"type": "string"},
+                        },
+                    },
+                },
+                "area": {"type": "integer", "title": "OSPF Area"},
+                "passive_interfaces": {"type": "array", "items": {"type": "string"}, "default": []},
+            },
+        },
+    },
+    {
+        "slug": "bgp_setup",
+        "vendor": "arista_eos",
+        "name": "Arista EOS BGP Routing Setup",
+        "description": "Configure BGP routing on Arista EOS",
+        "template_file": "arista_eos/bgp_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["local_as", "router_id", "peers"],
+            "properties": {
+                "local_as": {"type": "integer", "title": "Local AS Number"},
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "peers": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["ip", "as_number"],
+                        "properties": {
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "as_number": {"type": "integer"},
+                            "description": {"type": "string", "default": "ZTP-Peer"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "vlan_setup",
+        "vendor": "arista_eos",
+        "name": "Arista EOS VLAN Configuration",
+        "description": "Configure VLANs on Arista EOS",
+        "template_file": "arista_eos/vlan_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["vlans"],
+            "properties": {
+                "vlans": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["id", "name", "ip", "mask"],
+                        "properties": {
+                            "id": {"type": "integer"},
+                            "name": {"type": "string"},
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "mask": {"type": "string"},
+                            "dhcp_server": {"type": "string", "format": "ipv4"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "static_routes",
+        "vendor": "arista_eos",
+        "name": "Arista EOS Static Route Configuration",
+        "description": "Configure static routes on Arista EOS",
+        "template_file": "arista_eos/static_routes.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["routes"],
+            "properties": {
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "mask", "next_hop"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "mask": {"type": "string"},
+                            "next_hop": {"type": "string", "format": "ipv4"},
+                            "distance": {"type": "integer", "default": 1},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "access_list",
+        "vendor": "arista_eos",
+        "name": "Arista EOS Access List Configuration",
+        "description": "Configure access lists on Arista EOS",
+        "template_file": "arista_eos/access_list.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["acl_name", "rules"],
+            "properties": {
+                "acl_name": {"type": "string", "title": "ACL Name"},
+                "rules": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["action", "source"],
+                        "properties": {
+                            "action": {"type": "string", "enum": ["permit", "deny"]},
+                            "protocol": {"type": "string", "default": "ip"},
+                            "source": {"type": "string"},
+                            "destination": {"type": "string", "default": "any"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "ospf_setup",
+        "vendor": "cumulus_linux",
+        "name": "Cumulus Linux OSPF Routing Setup",
+        "description": "Configure OSPF routing on Cumulus Linux",
+        "template_file": "cumulus_linux/ospf_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["router_id", "networks", "area"],
+            "properties": {
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "networks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "prefix_length"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "prefix_length": {"type": "integer"},
+                        },
+                    },
+                },
+                "area": {"type": "string", "title": "OSPF Area"},
+            },
+        },
+    },
+    {
+        "slug": "bgp_setup",
+        "vendor": "cumulus_linux",
+        "name": "Cumulus Linux BGP Routing Setup",
+        "description": "Configure BGP routing on Cumulus Linux",
+        "template_file": "cumulus_linux/bgp_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["local_as", "router_id", "neighbors"],
+            "properties": {
+                "local_as": {"type": "integer", "title": "Local AS Number"},
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "neighbors": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["ip", "as_number"],
+                        "properties": {
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "as_number": {"type": "integer"},
+                            "description": {"type": "string", "default": "ZTP-Peer"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "vlan_setup",
+        "vendor": "cumulus_linux",
+        "name": "Cumulus Linux VLAN Configuration",
+        "description": "Configure VLANs on Cumulus Linux",
+        "template_file": "cumulus_linux/vlan_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["vlans", "bridge_ports"],
+            "properties": {
+                "vlans": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["id", "ip", "prefix_length"],
+                        "properties": {
+                            "id": {"type": "integer"},
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "prefix_length": {"type": "integer"},
+                            "gateway": {"type": "string", "format": "ipv4"},
+                        },
+                    },
+                },
+                "bridge_ports": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+    },
+    {
+        "slug": "static_routes",
+        "vendor": "cumulus_linux",
+        "name": "Cumulus Linux Static Route Configuration",
+        "description": "Configure static routes on Cumulus Linux",
+        "template_file": "cumulus_linux/static_routes.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["routes"],
+            "properties": {
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "prefix_length", "next_hop"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "prefix_length": {"type": "integer"},
+                            "next_hop": {"type": "string", "format": "ipv4"},
+                            "metric": {"type": "integer", "default": 0},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "firewall_rules",
+        "vendor": "cumulus_linux",
+        "name": "Cumulus Linux Firewall Rules",
+        "description": "Configure firewall rules on Cumulus Linux",
+        "template_file": "cumulus_linux/firewall_rules.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["rules"],
+            "properties": {
+                "rules": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["action", "source"],
+                        "properties": {
+                            "action": {"type": "string", "enum": ["accept", "drop", "reject"]},
+                            "protocol": {"type": "string", "default": "ip"},
+                            "source": {"type": "string"},
+                            "destination": {"type": "string", "default": "any"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "ospf_setup",
+        "vendor": "extreme_exos",
+        "name": "Extreme Networks ExtremeXOS OSPF Routing Setup",
+        "description": "Configure OSPF routing on Extreme ExtremeXOS",
+        "template_file": "extreme_exos/ospf_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["router_id", "networks", "area"],
+            "properties": {
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "networks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "prefix_length"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "prefix_length": {"type": "integer"},
+                        },
+                    },
+                },
+                "area": {"type": "string", "title": "OSPF Area"},
+            },
+        },
+    },
+    {
+        "slug": "bgp_setup",
+        "vendor": "extreme_exos",
+        "name": "Extreme Networks ExtremeXOS BGP Routing Setup",
+        "description": "Configure BGP routing on Extreme ExtremeXOS",
+        "template_file": "extreme_exos/bgp_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["local_as", "router_id", "neighbors"],
+            "properties": {
+                "local_as": {"type": "integer", "title": "Local AS Number"},
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "neighbors": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["ip", "as_number"],
+                        "properties": {
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "as_number": {"type": "integer"},
+                            "description": {"type": "string", "default": "ZTP-Peer"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "vlan_setup",
+        "vendor": "extreme_exos",
+        "name": "Extreme Networks ExtremeXOS VLAN Configuration",
+        "description": "Configure VLANs on Extreme ExtremeXOS",
+        "template_file": "extreme_exos/vlan_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["vlans"],
+            "properties": {
+                "vlans": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["name", "id", "ip", "mask"],
+                        "properties": {
+                            "name": {"type": "string"},
+                            "id": {"type": "integer"},
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "mask": {"type": "string"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "static_routes",
+        "vendor": "extreme_exos",
+        "name": "Extreme Networks ExtremeXOS Static Route Configuration",
+        "description": "Configure static routes on Extreme ExtremeXOS",
+        "template_file": "extreme_exos/static_routes.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["routes"],
+            "properties": {
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "prefix_length", "next_hop"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "prefix_length": {"type": "integer"},
+                            "next_hop": {"type": "string", "format": "ipv4"},
+                            "metric": {"type": "integer", "default": 1},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "access_control",
+        "vendor": "extreme_exos",
+        "name": "Extreme Networks ExtremeXOS Access Control Lists",
+        "description": "Configure access control lists on Extreme ExtremeXOS",
+        "template_file": "extreme_exos/access_control.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["acl_name", "rules"],
+            "properties": {
+                "acl_name": {"type": "string", "title": "ACL Name"},
+                "rules": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["action", "protocol", "source"],
+                        "properties": {
+                            "action": {"type": "string", "enum": ["permit", "deny"]},
+                            "protocol": {"type": "string", "default": "any"},
+                            "source": {"type": "string"},
+                            "destination": {"type": "string", "default": "any"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "ospf_setup",
+        "vendor": "hpe_aruba",
+        "name": "HPE Aruba OSPF Routing Setup",
+        "description": "Configure OSPF routing on HPE Aruba",
+        "template_file": "hpe_aruba/ospf_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["router_id", "networks", "area"],
+            "properties": {
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "networks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "mask"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "mask": {"type": "string"},
+                        },
+                    },
+                },
+                "area": {"type": "integer", "title": "OSPF Area"},
+                "process_id": {"type": "integer", "default": 1},
+            },
+        },
+    },
+    {
+        "slug": "bgp_setup",
+        "vendor": "hpe_aruba",
+        "name": "HPE Aruba BGP Routing Setup",
+        "description": "Configure BGP routing on HPE Aruba",
+        "template_file": "hpe_aruba/bgp_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["local_as", "router_id", "peers"],
+            "properties": {
+                "local_as": {"type": "integer", "title": "Local AS Number"},
+                "router_id": {"type": "string", "format": "ipv4", "title": "Router ID"},
+                "peers": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["ip", "as_number"],
+                        "properties": {
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "as_number": {"type": "integer"},
+                            "description": {"type": "string", "default": "ZTP-Peer"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "vlan_setup",
+        "vendor": "hpe_aruba",
+        "name": "HPE Aruba VLAN Configuration",
+        "description": "Configure VLANs on HPE Aruba",
+        "template_file": "hpe_aruba/vlan_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["vlans"],
+            "properties": {
+                "vlans": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["id", "name", "ip", "mask"],
+                        "properties": {
+                            "id": {"type": "integer"},
+                            "name": {"type": "string"},
+                            "ip": {"type": "string", "format": "ipv4"},
+                            "mask": {"type": "string"},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "static_routes",
+        "vendor": "hpe_aruba",
+        "name": "HPE Aruba Static Route Configuration",
+        "description": "Configure static routes on HPE Aruba",
+        "template_file": "hpe_aruba/static_routes.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["routes"],
+            "properties": {
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "mask", "next_hop"],
+                        "properties": {
+                            "prefix": {"type": "string", "format": "ipv4"},
+                            "mask": {"type": "string"},
+                            "next_hop": {"type": "string", "format": "ipv4"},
+                            "distance": {"type": "integer", "default": 1},
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "spanning_tree",
+        "vendor": "hpe_aruba",
+        "name": "HPE Aruba Spanning Tree Configuration",
+        "description": "Configure spanning tree on HPE Aruba",
+        "template_file": "hpe_aruba/spanning_tree.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": ["priority", "interfaces"],
+            "properties": {
+                "priority": {"type": "integer", "title": "Bridge Priority", "default": 32768},
+                "interfaces": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["name"],
+                        "properties": {
+                            "name": {"type": "string"},
+                            "portfast": {"type": "string", "enum": ["edge", "disable"], "default": "edge"},
+                            "guard": {"type": "string", "enum": ["root", "none"], "default": "root"},
+                        },
+                    },
+                },
+            },
+        },
+    },
 ]
 
 

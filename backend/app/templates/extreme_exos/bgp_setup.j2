@@ -1,0 +1,14 @@
+{# Extreme Networks ExtremeXOS — BGP Routing Setup #}
+{# Required: local_as, router_id, neighbors #}
+!
+configure bgp
+ enable
+ set router-id {{ router_id }}
+ set local-as {{ local_as }}
+{% for neighbor in neighbors %}
+ create neighbor {{ neighbor.ip }}
+ configure neighbor {{ neighbor.ip }} remote-as {{ neighbor.as_number }}
+ configure neighbor {{ neighbor.ip }} description "{{ neighbor.description | default('ZTP-Peer') }}"
+{% endfor %}
+exit
+!

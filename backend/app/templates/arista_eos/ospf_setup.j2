@@ -1,0 +1,16 @@
+{# Arista EOS — OSPF Routing Setup #}
+{# Required: process_id, router_id, networks, area #}
+!
+router ospf {{ process_id }}
+ router-id {{ router_id }}
+ log-adjacency-changes
+ !
+{% for network in networks %}
+ network {{ network.prefix }} {{ network.mask }} area {{ area }}
+{% endfor %}
+ !
+ passive-interface default
+{% for passive in passive_interfaces | default([]) %}
+ no passive-interface {{ passive }}
+{% endfor %}
+!

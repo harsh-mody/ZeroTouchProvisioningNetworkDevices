@@ -1,0 +1,13 @@
+{# HPE Aruba — VLAN Configuration #}
+{# Required: vlans #}
+!
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+ name "{{ vlan.name }}"
+exit
+!
+interface vlan {{ vlan.id }}
+ ip address {{ vlan.ip }} {{ vlan.mask }}
+ exit
+!
+{% endfor %}

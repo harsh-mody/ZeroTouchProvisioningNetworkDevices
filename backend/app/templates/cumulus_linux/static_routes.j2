@@ -1,0 +1,7 @@
+{# Cumulus Linux — Static Route Configuration #}
+{# Required: routes #}
+!
+{% for route in routes %}
+ip route {{ route.prefix }}/{{ route.prefix_length }} {{ route.next_hop }} {{ route.metric | default(0) }}
+{% endfor %}
+!

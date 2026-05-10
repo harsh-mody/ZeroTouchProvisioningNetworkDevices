@@ -1,0 +1,18 @@
+{# Arista EOS — BGP Routing Setup #}
+{# Required: local_as, router_id, peers #}
+!
+router bgp {{ local_as }}
+ router-id {{ router_id }}
+ bgp log-neighbor-changes
+ !
+{% for peer in peers %}
+ neighbor {{ peer.ip }} remote-as {{ peer.as_number }}
+ neighbor {{ peer.ip }} description {{ peer.description | default('ZTP-Peer') }}
+{% endfor %}
+ !
+ address-family ipv4
+{% for peer in peers %}
+  neighbor {{ peer.ip }} activate
+{% endfor %}
+ exit-address-family
+!

@@ -1,0 +1,9 @@
+{# Extreme Networks ExtremeXOS — VLAN Configuration #}
+{# Required: vlans #}
+!
+{% for vlan in vlans %}
+create vlan {{ vlan.name }}
+configure vlan {{ vlan.name }} tag {{ vlan.id }}
+configure vlan {{ vlan.name }} ipaddress {{ vlan.ip }} {{ vlan.mask }}
+{% endfor %}
+!

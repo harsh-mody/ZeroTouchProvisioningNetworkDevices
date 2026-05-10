@@ -1,0 +1,8 @@
+{# Extreme Networks ExtremeXOS — Access Control Lists #}
+{# Required: acl_name, rules #}
+!
+create access-list {{ acl_name }}
+{% for rule in rules %}
+configure access-list {{ acl_name }} entry {{ loop.index }} {{ rule.action }} {{ rule.protocol | default('any') }} source {{ rule.source }} destination {{ rule.destination | default('any') }}
+{% endfor %}
+!
