@@ -1,0 +1,8 @@
+{# Juniper JunOS — VLAN Setup #}
+{# Required: vlans #}
+{% for vlan in vlans %}
+set vlans {{ vlan.name }} vlan-id {{ vlan.id }}
+set interfaces irb unit {{ vlan.id }} family inet address {{ vlan.ip }}/{{ vlan.prefix_length }}
+set vlans {{ vlan.name }} l3-interface irb.{{ vlan.id }}
+{% endfor %}
+set interfaces irb gratuitous-arp-reply on

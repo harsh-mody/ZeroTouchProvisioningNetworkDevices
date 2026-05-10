@@ -1,0 +1,8 @@
+{# Palo Alto — OSPF Routing Setup #}
+{# Required: router_id, area, networks #}
+set network virtual-router default protocol ospf router-id {{ router_id }}
+set network virtual-router default protocol ospf area {{ area }} type nssa
+{% for network in networks %}
+set network virtual-router default protocol ospf area {{ area }} network-list {{ network.interface }} prefix {{ network.prefix }}/{{ network.prefix_length }}
+{% endfor %}
+set network virtual-router default protocol ospf redistribute enable yes

@@ -1,0 +1,8 @@
+{# Juniper JunOS — Security Policy Rules #}
+{# Required: policies #}
+{% for policy in policies %}
+set security policies from-zone {{ policy.from_zone }} to-zone {{ policy.to_zone }} policy {{ policy.name }} match source-address {{ policy.source_address }}
+set security policies from-zone {{ policy.from_zone }} to-zone {{ policy.to_zone }} policy {{ policy.name }} match destination-address {{ policy.destination_address }}
+set security policies from-zone {{ policy.from_zone }} to-zone {{ policy.to_zone }} policy {{ policy.name }} match application {{ policy.application | join(' ') }}
+set security policies from-zone {{ policy.from_zone }} to-zone {{ policy.to_zone }} policy {{ policy.name }} then {{ policy.action }}
+{% endfor %}

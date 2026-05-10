@@ -1,0 +1,7 @@
+{# Palo Alto — Static Route Configuration #}
+{# Required: routes #}
+{% for route in routes %}
+set network virtual-router default routing-table ip static-route {{ route.name }} destination {{ route.prefix }}/{{ route.prefix_length }}
+set network virtual-router default routing-table ip static-route {{ route.name }} nexthop ip-address {{ route.next_hop }}
+set network virtual-router default routing-table ip static-route {{ route.name }} metric {{ route.metric | default(10) }}
+{% endfor %}

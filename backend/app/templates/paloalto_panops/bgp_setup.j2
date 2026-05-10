@@ -1,0 +1,11 @@
+{# Palo Alto — BGP Routing Setup #}
+{# Required: local_as, router_id, peers #}
+set network virtual-router default protocol bgp local-as {{ local_as }}
+set network virtual-router default protocol bgp router-id {{ router_id }}
+set network virtual-router default protocol bgp enable yes
+{% for peer in peers %}
+set network virtual-router default protocol bgp peer-group "default" peer {{ peer.name }} peer-address-learning enable no
+set network virtual-router default protocol bgp peer-group "default" peer {{ peer.name }} local-address.interface {{ peer.interface }}
+set network virtual-router default protocol bgp peer-group "default" peer {{ peer.name }} peer-address {{ peer.ip }}
+set network virtual-router default protocol bgp peer-group "default" peer {{ peer.name }} peer-as {{ peer.as_number }}
+{% endfor %}

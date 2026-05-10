@@ -1,0 +1,8 @@
+{# Juniper JunOS — OSPF Routing Setup #}
+{# Required: router_id, area, networks #}
+set protocols ospf router-id {{ router_id }}
+set protocols ospf area {{ area }}
+{% for network in networks %}
+set protocols ospf area {{ area }} interface {{ network.interface }} metric {{ network.metric | default(100) }}
+{% endfor %}
+set protocols ospf export [ direct-connected ]

@@ -1,0 +1,12 @@
+{# Palo Alto — Security Policy Rules #}
+{# Required: policies #}
+{% for policy in policies %}
+set security rules {{ policy.name }} from "{{ policy.from_zone }}"
+set security rules {{ policy.name }} to "{{ policy.to_zone }}"
+set security rules {{ policy.name }} source [ "{{ policy.source | join('" "') }}" ]
+set security rules {{ policy.name }} destination [ "{{ policy.destination | join('" "') }}" ]
+set security rules {{ policy.name }} service [ "{{ policy.service | join('" "') }}" ]
+set security rules {{ policy.name }} application [ "{{ policy.application | join('" "') }}" ]
+set security rules {{ policy.name }} action {{ policy.action }}
+set security rules {{ policy.name }} log-start yes
+{% endfor %}

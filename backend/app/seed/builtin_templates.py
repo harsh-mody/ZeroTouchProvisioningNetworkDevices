@@ -710,6 +710,447 @@ BUILTIN_TEMPLATES = [
             },
         },
     },
+    {
+        "slug": "ospf_setup",
+        "vendor": "juniper_junos",
+        "name": "Juniper JunOS OSPF Routing Setup",
+        "description": "Configure OSPF routing protocol on Juniper JunOS",
+        "template_file": "juniper_junos/ospf_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "router_id",
+                "area",
+                "networks",
+            ],
+            "properties": {
+                "router_id": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "title": "OSPF Router ID",
+                },
+                "area": {
+                    "type": "string",
+                    "title": "OSPF Area",
+                    "example": "0.0.0.0",
+                },
+                "networks": {
+                    "type": "array",
+                    "title": "Networks",
+                    "items": {
+                        "type": "object",
+                        "required": ["interface", "metric"],
+                        "properties": {
+                            "interface": {
+                                "type": "string",
+                            },
+                            "metric": {
+                                "type": "integer",
+                                "default": 100,
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "bgp_setup",
+        "vendor": "juniper_junos",
+        "name": "Juniper JunOS BGP Routing Setup",
+        "description": "Configure BGP routing protocol on Juniper JunOS",
+        "template_file": "juniper_junos/bgp_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "local_as",
+                "router_id",
+                "neighbors",
+                "advertised_networks",
+            ],
+            "properties": {
+                "local_as": {
+                    "type": "integer",
+                    "title": "Local AS Number",
+                },
+                "router_id": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "title": "BGP Router ID",
+                },
+                "neighbors": {
+                    "type": "array",
+                    "title": "BGP Neighbors",
+                    "items": {
+                        "type": "object",
+                        "required": ["ip", "as"],
+                        "properties": {
+                            "ip": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "as": {
+                                "type": "integer",
+                            },
+                            "description": {
+                                "type": "string",
+                                "default": "ZTP-Peer",
+                            },
+                        },
+                    },
+                },
+                "advertised_networks": {
+                    "type": "array",
+                    "title": "Advertised Networks",
+                    "items": {
+                        "type": "string",
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "vlan_setup",
+        "vendor": "juniper_junos",
+        "name": "Juniper JunOS VLAN Setup",
+        "description": "Configure VLANs on Juniper JunOS",
+        "template_file": "juniper_junos/vlan_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "vlans",
+            ],
+            "properties": {
+                "vlans": {
+                    "type": "array",
+                    "title": "VLANs",
+                    "items": {
+                        "type": "object",
+                        "required": ["name", "id", "ip", "prefix_length"],
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                            },
+                            "id": {
+                                "type": "integer",
+                            },
+                            "ip": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "prefix_length": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 32,
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "static_routes",
+        "vendor": "juniper_junos",
+        "name": "Juniper JunOS Static Route Configuration",
+        "description": "Configure static routes on Juniper JunOS",
+        "template_file": "juniper_junos/static_routes.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "routes",
+            ],
+            "properties": {
+                "routes": {
+                    "type": "array",
+                    "title": "Static Routes",
+                    "items": {
+                        "type": "object",
+                        "required": ["prefix", "prefix_length", "next_hop"],
+                        "properties": {
+                            "prefix": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "prefix_length": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 32,
+                            },
+                            "next_hop": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "metric": {
+                                "type": "integer",
+                                "default": 0,
+                            },
+                        },
+                    },
+                },
+                "default_gateway": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "title": "Default Gateway",
+                },
+            },
+        },
+    },
+    {
+        "slug": "security_policy",
+        "vendor": "juniper_junos",
+        "name": "Juniper JunOS Security Policy Rules",
+        "description": "Configure security policies on Juniper JunOS",
+        "template_file": "juniper_junos/security_policy.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "policies",
+            ],
+            "properties": {
+                "policies": {
+                    "type": "array",
+                    "title": "Security Policies",
+                    "items": {
+                        "type": "object",
+                        "required": ["name", "from_zone", "to_zone", "source_address", "destination_address", "application", "action"],
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                            },
+                            "from_zone": {
+                                "type": "string",
+                            },
+                            "to_zone": {
+                                "type": "string",
+                            },
+                            "source_address": {
+                                "type": "string",
+                            },
+                            "destination_address": {
+                                "type": "string",
+                            },
+                            "application": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                            "action": {
+                                "type": "string",
+                                "enum": ["accept", "deny", "reject"],
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "ospf_setup",
+        "vendor": "paloalto_panops",
+        "name": "Palo Alto OSPF Routing Setup",
+        "description": "Configure OSPF routing protocol on Palo Alto",
+        "template_file": "paloalto_panops/ospf_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "router_id",
+                "area",
+                "networks",
+            ],
+            "properties": {
+                "router_id": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "title": "OSPF Router ID",
+                },
+                "area": {
+                    "type": "string",
+                    "title": "OSPF Area",
+                    "example": "0.0.0.0",
+                },
+                "networks": {
+                    "type": "array",
+                    "title": "Networks",
+                    "items": {
+                        "type": "object",
+                        "required": ["interface", "prefix", "prefix_length"],
+                        "properties": {
+                            "interface": {
+                                "type": "string",
+                            },
+                            "prefix": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "prefix_length": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 32,
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "bgp_setup",
+        "vendor": "paloalto_panops",
+        "name": "Palo Alto BGP Routing Setup",
+        "description": "Configure BGP routing protocol on Palo Alto",
+        "template_file": "paloalto_panops/bgp_setup.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "local_as",
+                "router_id",
+                "peers",
+            ],
+            "properties": {
+                "local_as": {
+                    "type": "integer",
+                    "title": "Local AS Number",
+                },
+                "router_id": {
+                    "type": "string",
+                    "format": "ipv4",
+                    "title": "BGP Router ID",
+                },
+                "peers": {
+                    "type": "array",
+                    "title": "BGP Peers",
+                    "items": {
+                        "type": "object",
+                        "required": ["name", "interface", "ip", "as_number"],
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                            },
+                            "interface": {
+                                "type": "string",
+                            },
+                            "ip": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "as_number": {
+                                "type": "integer",
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "static_routes",
+        "vendor": "paloalto_panops",
+        "name": "Palo Alto Static Route Configuration",
+        "description": "Configure static routes on Palo Alto",
+        "template_file": "paloalto_panops/static_routes.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "routes",
+            ],
+            "properties": {
+                "routes": {
+                    "type": "array",
+                    "title": "Static Routes",
+                    "items": {
+                        "type": "object",
+                        "required": ["name", "prefix", "prefix_length", "next_hop"],
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                            },
+                            "prefix": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "prefix_length": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 32,
+                            },
+                            "next_hop": {
+                                "type": "string",
+                                "format": "ipv4",
+                            },
+                            "metric": {
+                                "type": "integer",
+                                "default": 10,
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
+    {
+        "slug": "security_policy",
+        "vendor": "paloalto_panops",
+        "name": "Palo Alto Security Policy Rules",
+        "description": "Configure security policies on Palo Alto",
+        "template_file": "paloalto_panops/security_policy.j2",
+        "parameters_schema": {
+            "type": "object",
+            "required": [
+                "policies",
+            ],
+            "properties": {
+                "policies": {
+                    "type": "array",
+                    "title": "Security Policies",
+                    "items": {
+                        "type": "object",
+                        "required": ["name", "from_zone", "to_zone", "source", "destination", "service", "application", "action"],
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                            },
+                            "from_zone": {
+                                "type": "string",
+                            },
+                            "to_zone": {
+                                "type": "string",
+                            },
+                            "source": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                            "destination": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                            "service": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                            "application": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                },
+                            },
+                            "action": {
+                                "type": "string",
+                                "enum": ["allow", "deny", "drop"],
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    },
 ]
 
 

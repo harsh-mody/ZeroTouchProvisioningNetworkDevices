@@ -1,0 +1,7 @@
+{# Juniper JunOS — Static Route Configuration #}
+{# Required: routes #}
+{% for route in routes %}
+set routing-options static route {{ route.prefix }}/{{ route.prefix_length }} next-hop {{ route.next_hop }}
+set routing-options static route {{ route.prefix }}/{{ route.prefix_length }} metric {{ route.metric | default(0) }}
+{% endfor %}
+set routing-options static route 0.0.0.0/0 next-hop {{ default_gateway | default('') }}

@@ -1,0 +1,12 @@
+{# Juniper JunOS — BGP Routing Setup #}
+{# Required: local_as, router_id, neighbors, advertised_networks #}
+set protocols bgp local-as {{ local_as }}
+set protocols bgp router-id {{ router_id }}
+{% for neighbor in neighbors %}
+set protocols bgp group ZTP-Group neighbor {{ neighbor.ip }} peer-as {{ neighbor.as }}
+set protocols bgp group ZTP-Group neighbor {{ neighbor.ip }} description "{{ neighbor.description | default('ZTP-Peer') }}"
+{% endfor %}
+set protocols bgp group ZTP-Group type external
+{% for network in advertised_networks %}
+set protocols bgp export [ internal-routes ]
+{% endfor %}
