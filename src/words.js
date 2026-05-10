@@ -1,8 +1,8 @@
+
+const fetch = require('node-fetch');
+
 // Function to generate all valid words from a source string using English dictionary
-function allValid(source) {
-    // This is a placeholder implementation
-    // In reality, this would use the English dictionary API to get valid words
-    
+async function allValid(source) {
     const url = `https://api.datamuse.com/words?sp=${source}&mp=n&sort=d`;
     try {
         const response = await fetch(url);
@@ -17,3 +17,6 @@ function allValid(source) {
         return [];
     }
 }
+
+// Export the function if needed by other files
+module.exports = { allValid };
