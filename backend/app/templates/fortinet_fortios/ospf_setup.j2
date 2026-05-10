@@ -1,0 +1,13 @@
+{# Fortinet FortiOS — OSPF Routing Setup #}
+{# Required: router_id, networks, area_id #}
+config router ospf
+ set router-id {{ router_id }}
+ config network
+{% for network in networks %}
+  edit {{ loop.index }}
+   set prefix {{ network.prefix }} {{ network.mask }}
+   set area {{ area_id }}
+  next
+{% endfor %}
+ end
+end

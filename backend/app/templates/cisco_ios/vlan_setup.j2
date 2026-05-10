@@ -1,0 +1,20 @@
+{# Cisco IOS — VLAN & Inter-VLAN Routing #}
+{# Required: vlans, trunk_interface #}
+!
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+ name {{ vlan.name }}
+exit
+!
+interface Vlan{{ vlan.id }}
+ ip address {{ vlan.ip }} {{ vlan.mask }}
+ no shutdown
+exit
+!
+{% endfor %}
+interface {{ trunk_interface }}
+ switchport mode trunk
+ switchport trunk allowed vlan all
+ no shutdown
+exit
+!

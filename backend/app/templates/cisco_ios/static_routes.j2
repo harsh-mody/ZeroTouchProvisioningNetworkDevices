@@ -1,0 +1,9 @@
+{# Cisco IOS — Static Route Configuration #}
+{# Required: routes, default_gateway #}
+!
+{% for route in routes %}
+ip route {{ route.prefix }} {{ route.mask }} {{ route.next_hop }}
+{% endfor %}
+!
+ip route 0.0.0.0 0.0.0.0 {{ default_gateway }}
+!

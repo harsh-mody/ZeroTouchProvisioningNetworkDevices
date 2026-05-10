@@ -1,0 +1,24 @@
+{# Fortinet FortiOS — IPSec Site-to-Site VPN #}
+{# Required: vpn_name, remote_gw, local_subnet, remote_subnet, psk, ike_version #}
+config vpn ipsec phase1-interface
+ edit "{{ vpn_name }}"
+  set interface "port1"
+  set peertype any
+  set peer {{ remote_gw }}
+  set ike-version {{ ike_version }}
+  set authentication-method psk
+  set user-type service-user
+  set psk "{{ psk }}"
+  set dpd on-idle
+ next
+end
+
+config vpn ipsec phase2-interface
+ edit "{{ vpn_name }}_phase2"
+  set phase1name "{{ vpn_name }}"
+  set proposal aes128-sha256
+  set dhgrp 5
+  set src-subnet {{ local_subnet }}
+  set dst-subnet {{ remote_subnet }}
+ next
+end

@@ -1,0 +1,12 @@
+{# Fortinet FortiOS — Static Route Configuration #}
+{# Required: routes #}
+config router static
+{% for route in routes %}
+ edit {{ loop.index }}
+  set dst {{ route.prefix }} {{ route.mask }}
+  set gateway {{ route.gateway }}
+  set device {{ route.interface }}
+  set distance {{ route.distance | default(10) }}
+ next
+{% endfor %}
+end

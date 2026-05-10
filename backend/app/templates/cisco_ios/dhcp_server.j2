@@ -1,0 +1,15 @@
+{# Cisco IOS — DHCP Server Setup #}
+{# Required: pools #}
+!
+{% for pool in pools %}
+ip dhcp pool {{ pool.name }}
+ network {{ pool.network }} {{ pool.mask }}
+ default-router {{ pool.gateway }}
+ dns-server {{ pool.dns | join(' ') }}
+ exit
+!
+{% endfor %}
+{% for ip in excluded_ips | default([]) %}
+ip dhcp excluded-address {{ ip }}
+{% endfor %}
+!

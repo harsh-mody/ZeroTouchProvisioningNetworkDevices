@@ -1,0 +1,14 @@
+{# Fortinet FortiOS — VLAN Interface Setup #}
+{# Required: vlans #}
+config system interface
+{% for vlan in vlans %}
+ edit "vlan{{ vlan.id }}"
+  set vdom "root"
+  set ip {{ vlan.ip }} {{ vlan.mask }}
+  set vlanid {{ vlan.id }}
+  set interface {{ vlan.interface }}
+  set alias "{{ vlan.alias }}"
+  set allowaccess ping
+ next
+{% endfor %}
+end

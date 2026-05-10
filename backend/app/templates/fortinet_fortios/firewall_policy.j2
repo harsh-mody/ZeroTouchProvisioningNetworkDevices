@@ -1,0 +1,16 @@
+{# Fortinet FortiOS — Firewall Policy Rules #}
+{# Required: policies #}
+config firewall policy
+{% for policy in policies %}
+ edit {{ loop.index }}
+  set name "{{ policy.name }}"
+  set srcintf {{ policy.srcintf }}
+  set dstintf {{ policy.dstintf }}
+  set srcaddr "{{ policy.srcaddr }}"
+  set dstaddr "{{ policy.dstaddr }}"
+  set action {{ policy.action }}
+  set service "{{ policy.service | join('" "') }}"
+  set schedule "always"
+ next
+{% endfor %}
+end

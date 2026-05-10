@@ -1,0 +1,13 @@
+{# Cisco IOS — Access Control List #}
+{# Required: acl_name, acl_type, rules #}
+!
+{% if acl_type == 'standard' %}
+access-list {{ acl_name }} permit any
+{% else %}
+ip access-list extended {{ acl_name }}
+{% for rule in rules %}
+ {{ rule.action }} {{ rule.protocol | default('ip') }} {{ rule.source }} {{ rule.destination | default('any') }}
+{% endfor %}
+ exit
+{% endif %}
+!
