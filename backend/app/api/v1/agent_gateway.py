@@ -40,9 +40,10 @@ async def register_agent(
         return {"agent_id": str(existing.id), "status": "already_registered"}
 
     # Create new agent
+    from app.seed.constants import DEFAULT_TENANT_ID
     agent = Agent(
         id=uuid.uuid4(),
-        tenant_id=uuid.uuid4(),  # Single-tenant now
+        tenant_id=DEFAULT_TENANT_ID,
         name=agent_name,
         api_key_hash=hash_password(api_key),
         is_active=True,
