@@ -263,3 +263,79 @@ async def append_job_logs(
 
     await session.commit()
     return {"status": "logged"}
+
+
+@router.post("/jobs/{job_id}/execute")
+async def execute_job(
+    job_id: str,
+    agent_info: dict = Depends(verify_agent_key),
+    session: AsyncSession = Depends(get_session)
+):
+    """
+    Agent executes job on device and reports results.
+    This is a convenience endpoint that combines start and complete.
+    """
+    from sqlalchemy.orm import joinedload
+    from app.services.job_executor import execute_job_on_device
+
+    stmt = (
+        select(Job)
+        .where(Job.id == job_id)
+        .options(
+            joinedload(Job.device),
+            joinedload(Job.template)
+        )
+    )
+    result = await session.execute(stmt)
+    job = result.unique().scalars().one_or_none()
+
+    if not job:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Job not found"
+        )
+
+    # Mark job as running
+    job.status = "running"
+    job.agent_id = agent_info["agent_id"]
+    job.started_at = datetime.now(timezone.utc)
+    await session.commit()
+
+    # Get agent SSH credentials
+    agent = agent_info["agent"]
+
+    # Execute job
+    exec_result = await execute_job_on_device(
+        device_ip=job.device.ip_address,
+        device_vendor=job.template.vendor,
+        rendered_config=job.rendered_config or "",
+        ssh_username=agent.ssh_username or "admin",
+        ssh_password=agent.ssh_password,
+        ssh_private_key=agent.ssh_private_key,
+        ssh_port=agent.ssh_port or 22,
+    )
+
+    # Update job with results
+    job.status = exec_result.get("status", "failed")
+    job.error_message = exec_result.get("error")
+    job.completed_at = datetime.now(timezone.utc)
+    await session.commit()
+
+    # Store logs
+    if exec_result.get("output"):
+        for line in exec_result["output"].split("\n"):
+            if line.strip():
+                job_log = JobLog(
+                    job_id=job_id,
+                    level="info" if exec_result["success"] else "error",
+                    message=line,
+                )
+                session.add(job_log)
+        await session.commit()
+
+    return {
+        "job_id": str(job.id),
+        "status": exec_result.get("status", "failed"),
+        "success": exec_result.get("success", False),
+        "error": exec_result.get("error"),
+    }
