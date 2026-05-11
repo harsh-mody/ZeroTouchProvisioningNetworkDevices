@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.database import AsyncSessionLocal
 from app.models.user import User
 from app.services.auth_service import hash_password
+from app.seed.constants import DEFAULT_TENANT_ID
 
 
 async def seed_admin_user():
@@ -20,10 +21,9 @@ async def seed_admin_user():
             return
 
         # Create admin user
-        tenant_id = uuid.uuid4()
         admin_user = User(
             id=uuid.uuid4(),
-            tenant_id=tenant_id,
+            tenant_id=DEFAULT_TENANT_ID,
             email="admin@example.com",
             full_name="Administrator",
             hashed_password=hash_password("admin123"),

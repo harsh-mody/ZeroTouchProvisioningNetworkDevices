@@ -1733,6 +1733,7 @@ async def seed_builtin_templates(session):
     from sqlalchemy import select
     from app.models import ConfigTemplate
     import uuid
+    from app.seed.constants import DEFAULT_TENANT_ID
 
     templates_dir = os.path.dirname(os.path.abspath(__file__))
     templates_dir = os.path.join(os.path.dirname(templates_dir), "templates")
@@ -1758,7 +1759,7 @@ async def seed_builtin_templates(session):
         # Create template
         template = ConfigTemplate(
             id=uuid.uuid4(),
-            tenant_id=uuid.uuid4(),  # Single default tenant
+            tenant_id=DEFAULT_TENANT_ID,
             slug=template_def["slug"],
             vendor=template_def["vendor"],
             name=template_def["name"],
