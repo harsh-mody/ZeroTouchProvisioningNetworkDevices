@@ -1,6 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, DateTime, UUID, ForeignKey
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import Column, String, DateTime, UUID, ForeignKey, JSON
 from app.models.base import Base, TimestampMixin
 
 
@@ -16,7 +15,7 @@ class Job(Base, TimestampMixin):
     agent_id = Column(UUID(as_uuid=True), ForeignKey("agents.id"), nullable=True)
     created_by = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
     status = Column(String(30), default="pending", nullable=False)
-    parameters = Column(JSONB, default={}, nullable=False)
+    parameters = Column(JSON, default={}, nullable=False)
     rendered_config = Column(String, nullable=True)
     error_message = Column(String, nullable=True)
     started_at = Column(DateTime(timezone=True), nullable=True)
