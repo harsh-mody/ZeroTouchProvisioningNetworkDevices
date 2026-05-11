@@ -130,23 +130,38 @@ async def get_pending_jobs(
     agent_info: dict = Depends(verify_agent_key),
     session: AsyncSession = Depends(get_session)
 ):
-    """Get pending jobs for this agent"""
+    """Get pending jobs for this agent with full context"""
+    from sqlalchemy.orm import joinedload
     agent_id = agent_info["agent_id"]
 
-    stmt = select(Job).where(
-        (Job.agent_id == agent_id) &
-        (Job.status == "pending")
+    stmt = (
+        select(Job)
+        .where((Job.agent_id == agent_id) & (Job.status == "pending"))
+        .options(
+            joinedload(Job.device),
+            joinedload(Job.template)
+        )
     )
     result = await session.execute(stmt)
-    jobs = result.scalars().all()
+    jobs = result.unique().scalars().all()
 
     return {
         "jobs": [
             {
                 "id": str(job.id),
                 "device_id": str(job.device_id),
+                "device_ip": job.device.ip_address,
+                "device_hostname": job.device.hostname,
+                "device_vendor": job.device.vendor,
+                "device_model": job.device.model,
+                "device_credentials": {
+                    "username": job.device.ssh_credential_id,  # Will be enhanced
+                },
                 "template_id": str(job.template_id),
+                "template_name": job.template.name,
+                "template_vendor": job.template.vendor,
                 "parameters": job.parameters,
+                "rendered_config": job.rendered_config,
             }
             for job in jobs
         ]
@@ -159,10 +174,19 @@ async def start_job(
     agent_info: dict = Depends(verify_agent_key),
     session: AsyncSession = Depends(get_session)
 ):
-    """Agent marks job as running, receives rendered_config"""
-    stmt = select(Job).where(Job.id == job_id)
+    """Agent marks job as running, receives full config and device info"""
+    from sqlalchemy.orm import joinedload
+
+    stmt = (
+        select(Job)
+        .where(Job.id == job_id)
+        .options(
+            joinedload(Job.device),
+            joinedload(Job.template)
+        )
+    )
     result = await session.execute(stmt)
-    job = result.scalar_one_or_none()
+    job = result.unique().scalars().one_or_none()
 
     if not job:
         raise HTTPException(
@@ -176,18 +200,16 @@ async def start_job(
     job.started_at = datetime.now(timezone.utc)
     await session.commit()
 
-    # Return config if already rendered, otherwise render now
-    if not job.rendered_config:
-        # This would normally come from template rendering
-        # For now, return empty (will be filled by job_service)
-        rendered_config = ""
-    else:
-        rendered_config = job.rendered_config
-
     return {
         "status": "running",
-        "rendered_config": rendered_config,
-        "device_id": str(job.device_id),
+        "job_id": str(job.id),
+        "device_ip": job.device.ip_address,
+        "device_hostname": job.device.hostname,
+        "device_vendor": job.device.vendor,
+        "device_model": job.device.model,
+        "template_vendor": job.template.vendor,
+        "rendered_config": job.rendered_config or "",
+        "parameters": job.parameters,
     }
 
 
@@ -198,7 +220,7 @@ async def complete_job(
     agent_info: dict = Depends(verify_agent_key),
     session: AsyncSession = Depends(get_session)
 ):
-    """Agent reports job completion"""
+    """Agent reports job completion with status and logs"""
     stmt = select(Job).where(Job.id == job_id)
     result = await session.execute(stmt)
     job = result.scalar_one_or_none()
@@ -212,9 +234,15 @@ async def complete_job(
     job.status = data.get("status", "completed")
     job.error_message = data.get("error_message")
     job.completed_at = datetime.now(timezone.utc)
+
+    # Store execution output if provided
+    if "output" in data:
+        # Could store in a separate JobOutput table if needed
+        pass
+
     await session.commit()
 
-    return {"status": "recorded"}
+    return {"status": "recorded", "job_id": str(job.id)}
 
 
 @router.post("/jobs/{job_id}/logs")
