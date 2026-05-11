@@ -1,13 +1,13 @@
 import uuid
-from sqlalchemy import Column, String, Boolean, DateTime, UUID
-from app.models.base import Base, TimestampMixin
+from sqlalchemy import Column, String, DateTime, ForeignKey, Boolean
+from app.models.base import Base, TimestampMixin, GUID
 
 
 class Agent(Base, TimestampMixin):
     __tablename__ = "agents"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    tenant_id = Column(UUID(as_uuid=True), nullable=False)
+    id = Column(GUID, primary_key=True, default=uuid.uuid4)
+    tenant_id = Column(GUID, nullable=False)
     name = Column(String(255), nullable=False)
     api_key_hash = Column(String, nullable=False)
     subnet_cidr = Column(String(50), nullable=True)

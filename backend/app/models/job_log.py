@@ -1,5 +1,5 @@
-from sqlalchemy import Column, Integer, String, DateTime, UUID, ForeignKey, Index, func
-from app.models.base import Base
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Index, func
+from app.models.base import Base, GUID
 
 
 class JobLog(Base):
@@ -7,7 +7,7 @@ class JobLog(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     job_id = Column(
-        UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False
+        GUID, ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False
     )
     level = Column(String(10), default="info", nullable=False)
     message = Column(String, nullable=False)
