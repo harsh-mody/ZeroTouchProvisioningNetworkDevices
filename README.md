@@ -2,8 +2,6 @@
 
 A comprehensive, production-ready platform for automated zero-touch provisioning of network devices across multiple vendors.
 
-**Live Repository**: https://gitlab.com/krish31595/zip-networkdevicesetup
-
 ## ✨ Features
 
 - **Multi-Vendor Support**: Cisco, Fortinet, Juniper, Palo Alto, Arista, Cumulus, Extreme, HPE
@@ -30,7 +28,6 @@ A comprehensive, production-ready platform for automated zero-touch provisioning
 
 ```bash
 # Clone repository
-git clone https://gitlab.com/krish31595/zip-networkdevicesetup.git
 cd ztp-platform
 
 # Install dependencies
